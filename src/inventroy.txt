@@ -1,0 +1,3 @@
+BOOK,1,Java Basics,Jamal,false
+MAGAZINE,2,Tech Weekly,15,false
+BOOK,3,Spring Boot Guide,John,true
