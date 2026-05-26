@@ -8,6 +8,7 @@ public class Main {
         LibraryManager manager =
                 new LibraryManager();
 
+        // Load inventory file
         manager.loadInventory();
 
         Scanner scanner =
@@ -20,8 +21,8 @@ public class Main {
             System.out.println("\n===== LIBRARY MENU =====");
             System.out.println("1. View Inventory");
             System.out.println("2. Add Book");
-            System.out.println("3. Borrow Book");
-            System.out.println("4. Return Book");
+            System.out.println("3. Borrow Item");
+            System.out.println("4. Return Item");
             System.out.println("5. Exit");
 
             System.out.print("Choose option: ");
@@ -31,18 +32,29 @@ public class Main {
 
             switch (choice) {
 
+                // VIEW INVENTORY
                 case 1:
 
-                    for (Media media :
-                            manager.getInventory()) {
+                    if (manager.getInventory().isEmpty()) {
 
                         System.out.println(
-                                media.getDetails()
+                                "Inventory is empty."
                         );
+
+                    } else {
+
+                        for (Media media :
+                                manager.getInventory()) {
+
+                            System.out.println(
+                                    media.getDetails()
+                            );
+                        }
                     }
 
                     break;
 
+                // ADD BOOK
                 case 2:
 
                     System.out.print("Enter ID: ");
@@ -72,20 +84,39 @@ public class Main {
 
                     break;
 
+                // BORROW ITEM
                 case 3:
 
                     System.out.print(
-                            "Enter book ID to borrow: "
+                            "Enter item ID: "
                     );
 
                     int borrowId =
                             scanner.nextInt();
 
+                    scanner.nextLine();
+
+                    System.out.print(
+                            "Enter item title: "
+                    );
+
+                    String borrowTitle =
+                            scanner.nextLine();
+
+                    boolean borrowFound =
+                            false;
+
                     for (Media media :
                             manager.getInventory()) {
 
-                        if (media.getId() == borrowId
-                                && media instanceof Borrowable) {
+                        if (media.getId() == borrowId &&
+                                media.getTitle()
+                                        .equalsIgnoreCase(
+                                                borrowTitle
+                                        ) &&
+                                media instanceof Borrowable) {
+
+                            borrowFound = true;
 
                             try {
 
@@ -93,7 +124,7 @@ public class Main {
                                         .borrowItem();
 
                                 System.out.println(
-                                        "Item borrowed."
+                                        "Item borrowed successfully."
                                 );
 
                             } catch (
@@ -107,34 +138,68 @@ public class Main {
                         }
                     }
 
+                    if (!borrowFound) {
+
+                        System.out.println(
+                                "Item not found."
+                        );
+                    }
+
                     break;
 
+                // RETURN ITEM
                 case 4:
 
                     System.out.print(
-                            "Enter book ID to return: "
+                            "Enter item ID: "
                     );
 
                     int returnId =
                             scanner.nextInt();
 
+                    scanner.nextLine();
+
+                    System.out.print(
+                            "Enter item title: "
+                    );
+
+                    String returnTitle =
+                            scanner.nextLine();
+
+                    boolean returnFound =
+                            false;
+
                     for (Media media :
                             manager.getInventory()) {
 
-                        if (media.getId() == returnId
-                                && media instanceof Borrowable) {
+                        if (media.getId() == returnId &&
+                                media.getTitle()
+                                        .equalsIgnoreCase(
+                                                returnTitle
+                                        ) &&
+                                media instanceof Borrowable) {
+
+                            returnFound = true;
 
                             ((Borrowable) media)
                                     .returnItem();
 
                             System.out.println(
-                                    "Item returned."
+                                    "Item returned successfully."
                             );
                         }
                     }
 
+                    if (!returnFound) {
+
+                        System.out.println(
+                                "Item not found."
+                        );
+                    }
+
                     break;
 
+                // EXIT
                 case 5:
 
                     manager.saveInventory();
@@ -142,11 +207,16 @@ public class Main {
                     running = false;
 
                     System.out.println(
+                            "Inventory saved."
+                    );
+
+                    System.out.println(
                             "Exiting program..."
                     );
 
                     break;
 
+                // INVALID OPTION
                 default:
 
                     System.out.println(
